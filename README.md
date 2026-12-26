@@ -24,3 +24,10 @@ Terminal keempat:
 
     go run ./cmd/client put buah mangga
     go run ./cmd/client get buah
+
+## Keterbatasan
+
+- Seluruh log ditulis ulang tiap ada perubahan.
+- Jumlah node tetap 3.
+- Chaos test baru mencakup network partition.
+- Retry client belum dicegah dari eksekusi dobel.
