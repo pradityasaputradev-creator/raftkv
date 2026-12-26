@@ -7,7 +7,7 @@ Distributed Key-Value Store with Raft consensus, written in Go.
 - [x] Fase 2: RPC antar-node + client API
 - [x] Fase 3: Leader election
 - [x] Fase 4: Log replication
-- [ ] Fase 5: Chaos testing + snapshot
+- [x] Fase 5: Chaos testing + snapshot
 
 ## Test
     go test ./...

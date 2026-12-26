@@ -9,6 +9,8 @@ type persistent struct {
 	Term     uint64
 	VotedFor string
 	Log      []Entry
+	Base     int
+	Snap     []byte
 }
 
 func (n *Node) load() error {
@@ -24,12 +26,13 @@ func (n *Node) load() error {
 		return err
 	}
 	n.term, n.votedFor, n.log = p.Term, p.VotedFor, p.Log
+	n.base, n.data = p.Base, p.Snap
 	return nil
 }
 
 // dipanggil saat n.mu terkunci. Gagal simpan = fatal.
 func (n *Node) save() {
-	b, err := json.Marshal(persistent{n.term, n.votedFor, n.log})
+	b, err := json.Marshal(persistent{n.term, n.votedFor, n.log, n.base, n.data})
 	if err != nil {
 		panic(err)
 	}

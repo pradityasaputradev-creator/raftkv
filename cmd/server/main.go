@@ -62,6 +62,8 @@ func main() {
 		}
 	})
 
+	node.OnSnapshot(store.Dump, func(b []byte) { check(store.Load(b)) })
+
 	lis, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", 5000+*id))
 	check(err)
 	transport.Serve(lis, node)

@@ -22,6 +22,7 @@ type Peer interface {
 }
 
 type Node struct {
+	snap
 	mu        sync.Mutex
 	id        string
 	path      string

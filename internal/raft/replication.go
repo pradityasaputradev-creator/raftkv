@@ -5,7 +5,7 @@ import raftpb "raftkv/proto"
 func (n *Node) becomeLeader() {
 	n.state = Leader
 	for i := range n.peers {
-		n.next[i], n.match[i] = len(n.log), 0
+		n.next[i], n.match[i] = n.end(), 0
 	}
 	// entry kosong, biar entry dari term lama ikut ter-commit
 	n.log = append(n.log, Entry{Term: n.term})
@@ -32,14 +32,18 @@ func (n *Node) sendHeartbeats() {
 	}
 	term := n.term
 	for i, p := range n.peers {
-		next := n.next[i]
+		old := n.next[i]
+		next := max(old, n.base+1)
 		req := &raftpb.AppendRequest{
 			Term:         term,
 			LeaderId:     n.id,
 			PrevLogIndex: uint64(next - 1),
-			PrevLogTerm:  n.log[next-1].Term,
+			PrevLogTerm:  n.at(next - 1).Term,
 			Entries:      n.entriesFrom(next),
 			LeaderCommit: uint64(n.commit),
+		}
+		if old <= n.base {
+			req.Snapshot = n.data
 		}
 		go func() {
 			res, err := p.AppendEntries(req)
@@ -64,7 +68,7 @@ func (n *Node) sendHeartbeats() {
 					n.match[i], n.next[i] = m, m+1
 					n.advanceCommit()
 				}
-			} else if n.next[i] == next && next > 1 {
+			} else if n.next[i] == old && old > 1 {
 				n.next[i]--
 			}
 		}()
@@ -73,7 +77,7 @@ func (n *Node) sendHeartbeats() {
 
 func (n *Node) advanceCommit() {
 	// cuma entry dari term sekarang yang dihitung mayoritasnya
-	for idx := len(n.log) - 1; idx > n.commit && n.log[idx].Term == n.term; idx-- {
+	for idx := n.end() - 1; idx > n.commit && n.at(idx).Term == n.term; idx-- {
 		count := 1
 		for _, m := range n.match {
 			if m >= idx {
@@ -97,18 +101,28 @@ func (n *Node) HandleAppend(req *raftpb.AppendRequest) *raftpb.AppendResponse {
 	n.stepDown(req.Term)
 	n.resetTimer()
 
-	prev := int(req.PrevLogIndex)
-	if prev >= len(n.log) || n.log[prev].Term != req.PrevLogTerm {
+	prev, entries := int(req.PrevLogIndex), req.Entries
+	if len(req.Snapshot) > 0 && prev > n.commit {
+		n.install(prev, req.PrevLogTerm, req.Snapshot)
+	}
+	if prev < n.base {
+		skip := n.base - prev
+		if skip > len(entries) {
+			return &raftpb.AppendResponse{Term: n.term, Success: true}
+		}
+		prev, entries = n.base, entries[skip:]
+	} else if prev >= n.end() || n.at(prev).Term != req.PrevLogTerm {
 		return &raftpb.AppendResponse{Term: n.term}
 	}
+
 	changed := false
-	for k, e := range req.Entries {
+	for k, e := range entries {
 		i := prev + 1 + k
-		if i < len(n.log) {
-			if n.log[i].Term == e.Term {
+		if i < n.end() {
+			if n.at(i).Term == e.Term {
 				continue
 			}
-			n.log = n.log[:i] // buang yang bentrok
+			n.log = n.log[:i-n.base] // buang yang bentrok
 		}
 		n.log = append(n.log, Entry{Term: e.Term, Command: e.Command})
 		changed = true
@@ -116,7 +130,7 @@ func (n *Node) HandleAppend(req *raftpb.AppendRequest) *raftpb.AppendResponse {
 	if changed {
 		n.save()
 	}
-	if c := min(int(req.LeaderCommit), prev+len(req.Entries)); c > n.commit {
+	if c := min(int(req.LeaderCommit), prev+len(entries)); c > n.commit {
 		n.commit = c
 		n.applyCommitted()
 	}

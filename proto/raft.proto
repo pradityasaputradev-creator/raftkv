@@ -33,6 +33,7 @@ message AppendRequest {
   uint64 prev_log_term = 4;
   repeated LogEntry entries = 5;
   uint64 leader_commit = 6;
+  bytes snapshot = 7;
 }
 
 message AppendResponse {
