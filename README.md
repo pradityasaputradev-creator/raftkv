@@ -33,8 +33,8 @@ Tiga terminal untuk server:
 
 Terminal keempat:
 
-    go run ./cmd/client put buah mangga
-    go run ./cmd/client get buah
+    go run ./cmd/client put status aktif
+    go run ./cmd/client get status
 
 Tekan Ctrl+C di terminal leader, lalu jalankan `get` lagi.
 
