@@ -1,18 +1,29 @@
 ﻿# raftkv
 
-Distributed Key-Value Store with Raft consensus, written in Go.
+![test](https://github.com/pradityasaputradev-creator/raftkv/actions/workflows/test.yml/badge.svg)
 
-## Progress
-- [x] Fase 1: Storage + Write-Ahead Log
-- [x] Fase 2: RPC antar-node + client API
-- [x] Fase 3: Leader election
-- [x] Fase 4: Log replication
-- [x] Fase 5: Chaos testing + snapshot
+raftkv adalah distributed key-value store yang ditulis dengan Go. Data direplikasi ke 3 node memakai algoritma Raft yang diimplementasikan sendiri, sehingga tetap jalan saat 1 node mati.
 
-## Test
-    go test ./...
+## Arsitektur
+
+```mermaid
+flowchart LR
+    C[Client] -->|HTTP| L[Leader]
+    L -->|gRPC AppendEntries| F1[Follower 1]
+    L -->|gRPC AppendEntries| F2[Follower 2]
+```
+
+## Fitur
+
+- Leader election dan log replication
+- Penyimpanan state Raft ke disk
+- Snapshot dan log compaction
+- Test network partition
 
 ## Menjalankan
+
+    git clone https://github.com/pradityasaputradev-creator/raftkv.git
+    cd raftkv
 
 Tiga terminal untuk server:
 
@@ -25,7 +36,15 @@ Terminal keempat:
     go run ./cmd/client put buah mangga
     go run ./cmd/client get buah
 
+Tekan Ctrl+C di terminal leader, lalu jalankan `get` lagi.
+
+## Test
+
+    go test ./...
+
 ## Keterbatasan
+
+Proyek belajar, belum untuk produksi.
 
 - Seluruh log ditulis ulang tiap ada perubahan.
 - Jumlah node tetap 3.
