@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 import (
 	"crypto/rand"
@@ -64,14 +64,14 @@ func main() {
 
 	node.OnSnapshot(store.Dump, func(b []byte) { check(store.Load(b)) })
 
-	lis, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", 5000+*id))
+	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%d", bind(), 5000+*id))
 	check(err)
 	transport.Serve(lis, node)
 
 	var peers []raft.Peer
 	for i := 1; i <= 3; i++ {
 		if i != *id {
-			p, err := transport.Dial(fmt.Sprintf("127.0.0.1:%d", 5000+i))
+			p, err := transport.Dial(fmt.Sprintf("%s:%d", host(i), 5000+i))
 			check(err)
 			peers = append(peers, p)
 		}
@@ -119,5 +119,6 @@ func main() {
 		}
 	}
 
-	check(http.ListenAndServe(fmt.Sprintf("127.0.0.1:%d", 8000+*id), transport.ClientHandler(do)))
+	check(http.ListenAndServe(fmt.Sprintf("%s:%d", bind(), 8000+*id), transport.ClientHandler(do)))
 }
+

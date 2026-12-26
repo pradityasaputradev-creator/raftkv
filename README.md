@@ -50,3 +50,12 @@ Proyek belajar, belum untuk produksi.
 - Jumlah node tetap 3.
 - Chaos test baru mencakup network partition.
 - Retry client belum dicegah dari eksekusi dobel.
+
+## Menjalankan dengan Docker
+
+    docker compose up --build
+
+Lalu di terminal lain:
+
+    go run ./cmd/client put status aktif
+    go run ./cmd/client get status
