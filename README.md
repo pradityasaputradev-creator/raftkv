@@ -4,10 +4,23 @@ Distributed Key-Value Store with Raft consensus, written in Go.
 
 ## Progress
 - [x] Fase 1: Storage + Write-Ahead Log
-- [ ] Fase 2: RPC antar-node (gRPC selesai, API client menyusul)
+- [x] Fase 2: RPC antar-node + client API
 - [x] Fase 3: Leader election
 - [x] Fase 4: Log replication
 - [ ] Fase 5: Chaos testing + snapshot
 
 ## Test
     go test ./...
+
+## Menjalankan
+
+Tiga terminal untuk server:
+
+    go run ./cmd/server -id 1
+    go run ./cmd/server -id 2
+    go run ./cmd/server -id 3
+
+Terminal keempat:
+
+    go run ./cmd/client put buah mangga
+    go run ./cmd/client get buah
