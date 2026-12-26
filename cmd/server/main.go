@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"crypto/rand"
@@ -119,6 +119,5 @@ func main() {
 		}
 	}
 
-	check(http.ListenAndServe(fmt.Sprintf("%s:%d", bind(), 8000+*id), transport.ClientHandler(do)))
+	check(http.ListenAndServe(fmt.Sprintf("%s:%d", bind(), 8000+*id), withStatus(*id, node, transport.ClientHandler(do))))
 }
-

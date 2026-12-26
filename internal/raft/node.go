@@ -105,3 +105,9 @@ func (n *Node) run() {
 		}
 	}
 }
+
+func (n *Node) Commit() int {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.commit
+}
